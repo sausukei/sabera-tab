@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+*.log
+.env
+.env.*
+.dev.vars*
+.wrangler/
+.openai/
+articles/
+images/
+dist/model/
+dist/wasm/
+dist/polyphonic-worker.js
+*.wav
+*.mp3
+*.m4a

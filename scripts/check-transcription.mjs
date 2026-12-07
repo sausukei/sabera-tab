@@ -1,0 +1,16 @@
+import * as tf from '@tensorflow/tfjs';
+import {setWasmPaths} from '@tensorflow/tfjs-backend-wasm';
+import fs from 'node:fs';
+import {transcribePolyphonic} from '../src/polyphonic.js';
+import {transcribe} from '../dist/core.js';
+setWasmPaths(process.cwd()+'/dist/wasm/');await tf.setBackend('wasm');await tf.ready();
+const json=JSON.parse(fs.readFileSync('dist/model/model.json'));
+const weights=fs.readFileSync('dist/model/group1-shard1of1.bin');
+const model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:json.modelTopology,weightSpecs:json.weightsManifest[0].weights,weightData:weights.buffer.slice(weights.byteOffset,weights.byteOffset+weights.byteLength)}));
+const bytes=fs.readFileSync(process.argv[2]);const samples=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+const baseline=tf.memory().numTensors;
+const began=Date.now();let last=-1;
+const notes=await transcribePolyphonic(samples,model,p=>{const step=Math.floor(p*10);if(step!==last){console.log(`${step*10}%`);last=step;}});
+const old=transcribe(samples.filter((_,i)=>i%2===0));
+console.log(JSON.stringify({seconds:samples.length/22050,elapsed:(Date.now()-began)/1000,oldNotes:old.length,newNotes:notes.length,overlapping:notes.filter((n,i)=>notes.slice(Math.max(0,i-6),i).some(p=>p.midi!==n.midi&&p.time+p.duration>n.time+.03)).length,tensorsBefore:baseline,tensorsAfter:tf.memory().numTensors,firstNotes:notes.slice(0,12)},null,2));
+fs.writeFileSync(process.argv[3]??'/tmp/sabera-transcription.json',JSON.stringify(notes));model.dispose();

@@ -1,0 +1,19 @@
+{
+  "name": "sabera-guitar-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "python3 -m http.server 4173 --directory dist --bind 127.0.0.1",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@spotify/basic-pitch": "^1.0.1",
+    "@tensorflow/tfjs": "3.21.0",
+    "@tensorflow/tfjs-backend-wasm": "3.21.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
